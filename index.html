@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Netto-Brutto-Rechner mit Mengen, Rabatt und frei wählbarem Steuersatz.">
+  <title>Netto-Brutto-Rechner</title>
+  <style>
+    *{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;background:#f2f8f7;color:#15323a;margin:0}
+    .box{max-width:640px;margin:6vh auto;padding:26px;background:white;border-radius:14px;box-shadow:0 12px 35px #15323a12}
+    label{display:grid;gap:6px;margin:16px 0;font-weight:650}input,select{padding:12px;border:1px solid #b8d2cf;border-radius:8px;font:inherit}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 14px}
+    .result{padding:16px;background:#e6f7f3;border-radius:10px}.result p{display:flex;justify-content:space-between;gap:10px}
+    .result strong{font-size:1.3rem}.muted{color:#627477;font-size:.92rem}
+  </style>
+</head>
+<body>
+  <main class="box">
+    <h1>Netto-Brutto-Rechner</h1>
+    <p>Berechne aus Stückpreis, Menge, Rabatt und Steuersatz einen transparenten Beispiel-Endpreis.</p>
+    <div class="grid">
+      <label>Nettopreis pro Stück in Euro<input id="net" type="number" min="0" max="1000000" step="0.01" value="100"></label>
+      <label>Menge<input id="quantity" type="number" min="1" max="10000" step="1" value="1"></label>
+      <label>Rabatt in Prozent<input id="discount" type="number" min="0" max="100" step="0.1" value="0"></label>
+      <label>Steuersatz<select id="tax"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></label>
+    </div>
+    <section class="result" aria-live="polite">
+      <p><span>Nettosumme</span><span id="subtotal"></span></p>
+      <p><span>Rabatt</span><span id="discountAmount"></span></p>
+      <p><span>Steuerbetrag</span><span id="vat"></span></p>
+      <strong>Brutto gesamt: <span id="gross"></span></strong>
+    </section>
+    <p class="muted">Demo-Rechner ohne Steuer- oder Rechtsberatung. Bitte den für deinen Fall geltenden Steuersatz prüfen.</p>
+  </main>
+  <script>
+    const net=document.querySelector("#net"),quantity=document.querySelector("#quantity"),discount=document.querySelector("#discount");
+    const tax=document.querySelector("#tax"),subtotal=document.querySelector("#subtotal"),discountAmount=document.querySelector("#discountAmount");
+    const vat=document.querySelector("#vat"),gross=document.querySelector("#gross");
+    const eur=n=>new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"}).format(n);
+    function calculate(){
+      const unit=Math.min(1000000,Math.max(0,Number(net.value)||0));
+      const count=Math.min(10000,Math.max(1,Math.floor(Number(quantity.value)||1)));
+      const rate=Math.min(100,Math.max(0,Number(tax.value)||0))/100;
+      const reduction=Math.min(100,Math.max(0,Number(discount.value)||0))/100;
+      const base=unit*count,rebate=base*reduction,taxable=base-rebate,taxValue=taxable*rate;
+      subtotal.textContent=eur(base);discountAmount.textContent="- "+eur(rebate);vat.textContent=eur(taxValue);gross.textContent=eur(taxable+taxValue);
+    }
+    [net,quantity,discount].forEach(field=>field.addEventListener("input",calculate));
+    tax.addEventListener("change",calculate);
+    calculate();
+  </script>
+  <script id="ps-admin-config" type="application/json">{"id":"js-preisrechner","title":"Preisrechner – Einstellungen","fields":[{"key":"title","label":"Seitentitel","default":"Netto-Brutto-Rechner","maxLength":80},{"key":"intro","label":"Beschreibung","default":"Berechne aus Stückpreis, Menge, Rabatt und Steuersatz einen transparenten Beispiel-Endpreis.","maxLength":200},{"key":"defaultNet","label":"Standard-Nettopreis in Euro","type":"number","default":"100","min":"0","max":"1000000"},{"key":"defaultQuantity","label":"Standard-Menge","type":"number","default":"1","min":"1","max":"10000"},{"key":"defaultDiscount","label":"Standard-Rabatt in Prozent","type":"number","default":"0","min":"0","max":"100"},{"key":"defaultTax","label":"Standard-Steuersatz","type":"select","default":"19","options":[{"value":"19","label":"19 %"},{"value":"7","label":"7 %"},{"value":"0","label":"0 %"}]}],"bindings":[{"key":"title","selector":".box h1"},{"key":"intro","selector":".box>p"},{"key":"defaultNet","selector":"#net","attribute":"value"},{"key":"defaultQuantity","selector":"#quantity","attribute":"value"},{"key":"defaultDiscount","selector":"#discount","attribute":"value"},{"key":"defaultTax","selector":"#tax","attribute":"value"}]}</script>
+  <script src="admin.js" defer></script>
+</body>
+</html>
